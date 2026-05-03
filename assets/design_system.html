@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>PneumoSono — Design System</title>
+
+  <!-- Tailwind CDN -->
+  <script src="templates/white-medical/assets/resource_3fa48481346f.js"></script>
+  <!-- Iconify -->
+  <script src="templates/white-medical/assets/iconify_654a1ef798a3.js"></script>
+  <!-- Fonts -->
+  <link href="templates/white-medical/assets/css2_19fd9cc6b396.css" rel="stylesheet"/>
+  <link href="templates/white-medical/assets/css2_0b2072b66163.css" rel="stylesheet"/>
+  <link href="templates/white-medical/assets/css2_f495c2faa2a6.css" rel="stylesheet"/>
+  <link href="templates/white-medical/assets/css2_8e191ef32247.css" rel="stylesheet"/>
+
+  <style>
+    /* ─── FONT STACK ─────────────────────────────────────────── */
+    body          { font-family: 'Inter', sans-serif; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-ds { font-family: 'Space Mono', monospace; }
+
+    /* ─── BRAND TOKENS ───────────────────────────────────────── */
+    :root {
+      --orange:        #f9a519;
+      --orange-dark:   #d4880f;
+      --orange-light:  #fcd07f;
+      --orange-subtle: #fff7e6;
+      --brick:         #b75841;
+      --brick-dark:    #8f3e2d;
+      --brick-light:   #d98070;
+      --brick-subtle:  #fdf2ef;
+
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50:  #f8fafc;
+      --white:     #ffffff;
+
+      --gx-1: 6%;
+      --gx-2: 28%;
+      --gx-3: 62%;
+      --gx-4: 94%;
+      --gy-1: 100px;
+      --gy-2: 62vh;
+
+      --grid-color:  rgba(249, 165, 25, 0.08);
+      --beam-orange: #f9a519;
+      --beam-brick:  #b75841;
+    }
+
+    /* ─── GRID LINES ─────────────────────────────────────────── */
+    .grid-line-v {
+      position: absolute; top: 0; bottom: 0;
+      width: 1px; background: var(--grid-color); z-index: 0;
+    }
+    .grid-line-h {
+      position: absolute; left: 0; right: 0;
+      height: 1px; background: var(--grid-color); z-index: 0;
+    }
+    .marker {
+      position: absolute; width: 5px; height: 5px;
+      background-color: var(--orange); z-index: 30;
+      opacity: 0; animation: fade-in 0.5s ease-out 1s forwards;
+    }
+
+    /* ─── KEYFRAMES ──────────────────────────────────────────── */
+    @keyframes fade-in {
+      0%   { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes reveal-up {
+      0%   { clip-path: inset(100% 0 0 0); transform: translateY(20px); opacity: 0; }
+      100% { clip-path: inset(0 0 0 0);    transform: translateY(0);    opacity: 1; }
+    }
+    @keyframes beam-h {
+      0%   { left: -200px; opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { left: 100%;  opacity: 0; }
+    }
+    @keyframes beam-v {
+      0%   { top: -200px; opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { top: 100%;  opacity: 0; }
+    }
+    @keyframes marquee-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-12px); }
+    }
+    @keyframes glow-pulse {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50%       { opacity: 0.55; transform: scale(1.08); }
+    }
+    @keyframes shimmer-sweep {
+      from { transform: translateX(-100%) skewX(-15deg); }
+      to   { transform: translateX(300%)  skewX(-15deg); }
+    }
+    @keyframes textSlide {
+      0%   { transform: translateY(110%); opacity: 0; }
+      100% { transform: translateY(0);    opacity: 1; }
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes draw-dash {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ─── ANIMATION UTILITIES ────────────────────────────────── */
+    .animate-reveal {
+      opacity: 0;
+      animation: reveal-up 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-marquee  { animation: marquee-scroll 30s linear infinite; }
+    .animate-float    { animation: float 6s ease-in-out infinite; }
+    .animate-glow     { animation: glow-pulse 4s ease-in-out infinite; }
+    .animate-spin-slow{ animation: spin-slow 12s linear infinite; }
+
+    .delay-100 { animation-delay: 0.1s; transition-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; transition-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; transition-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; transition-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; transition-delay: 0.5s; }
+    .delay-700 { animation-delay: 0.7s; transition-delay: 0.7s; }
+
+    /* ─── BEAMS ───────────────────────────────────────────────── */
+    .beam-h {
+      position: absolute; height: 1px; width: 200px;
+      background: linear-gradient(90deg, transparent, var(--beam-orange), transparent);
+      z-index: 10; opacity: 0;
+    }
+    .beam-h-brick {
+      position: absolute; height: 1px; width: 200px;
+      background: linear-gradient(90deg, transparent, var(--beam-brick), transparent);
+      z-index: 10; opacity: 0;
+    }
+    .beam-v {
+      position: absolute; width: 1px; height: 200px;
+      background: linear-gradient(180deg, transparent, var(--beam-orange), transparent);
+      z-index: 10; opacity: 0;
+    }
+    .beam-v-brick {
+      position: absolute; width: 1px; height: 200px;
+      background: linear-gradient(180deg, transparent, var(--beam-brick), transparent);
+      z-index: 10; opacity: 0;
+    }
+
+    /* ─── TEXT REVEAL MASK ───────────────────────────────────── */
+    .text-reveal-wrapper  { overflow: hidden; display: inline-block; vertical-align: bottom; }
+    .text-reveal-content  {
+      display: block; transform: translateY(110%); opacity: 0;
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+    }
+    .reveal-active .text-reveal-content { transform: translateY(0); opacity: 1; }
+
+    /* ─── OUTLINE / TRANSPARENT TEXT ────────────────────────── */
+    .text-outline-orange {
+      -webkit-text-stroke: 1.5px var(--orange);
+      color: transparent;
+    }
+    .text-outline-brick {
+      -webkit-text-stroke: 1.5px var(--brick);
+      color: transparent;
+    }
+    .text-outline-slate {
+      -webkit-text-stroke: 1px #cbd5e1;
+      color: transparent;
+    }
+    .text-outline-dark {
+      -webkit-text-stroke: 1px #0f172a;
+      color: transparent;
+    }
+
+    /* ─── SCROLL REVEAL ──────────────────────────────────────── */
+    .scroll-reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── FLASHLIGHT CARD ────────────────────────────────────── */
+    .flashlight-card { position: relative; overflow: hidden; }
+    .flashlight-card::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(249, 165, 25, 0.08), transparent 40%);
+      opacity: 0; transition: opacity 0.5s;
+      pointer-events: none; z-index: 2;
+    }
+    .flashlight-card:hover::before { opacity: 1; }
+
+    /* ─── DESIGN SYSTEM SECTIONS ─────────────────────────────── */
+    .ds-section {
+      padding: 6rem 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .ds-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.15em;
+      color: var(--orange); margin-bottom: 1.5rem; display: block;
+    }
+    .ds-swatch {
+      width: 100%; height: 80px;
+      border-radius: 6px; margin-bottom: 0.5rem;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    /* ─── BUTTON SHIMMER EFFECT ──────────────────────────────── */
+    .btn-shimmer { position: relative; overflow: hidden; }
+    .btn-shimmer::after {
+      content: "";
+      position: absolute; top: 0; left: 0;
+      width: 60px; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transform: translateX(-100%) skewX(-15deg);
+    }
+    .btn-shimmer:hover::after {
+      animation: shimmer-sweep 0.7s ease forwards;
+    }
+
+    /* ─── MASK FADE ───────────────────────────────────────────── */
+    .mask-linear-fade {
+      mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+    }
+
+    /* ─── MODAL OVERLAY ──────────────────────────────────────── */
+    #demo-modal {
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #demo-modal.open {
+      opacity: 1; pointer-events: auto;
+    }
+    #demo-modal .modal-box {
+      transform: scale(0.92) translateY(16px);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #demo-modal.open .modal-box { transform: scale(1) translateY(0); }
+
+    /* ─── TOOLTIP ─────────────────────────────────────────────── */
+    [data-tooltip] { position: relative; }
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: var(--slate-900); color: #fff;
+      font-size: 0.7rem; font-family: 'Space Mono', monospace;
+      white-space: nowrap; padding: 5px 10px; border-radius: 4px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+    [data-tooltip]:hover::after {
+      opacity: 1; transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── ICON HOVER ──────────────────────────────────────────── */
+    .icon-base {
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .icon-card:hover .icon-base { stroke: var(--orange); transform: scale(1.15); }
+
+    /* ─── SVG ANIMATION ───────────────────────────────────────── */
+    .draw-path {
+      stroke-dasharray: 600; stroke-dashoffset: 600;
+      animation: draw-dash 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.5s;
+    }
+
+    /* ─── BACKGROUND DOTS ─────────────────────────────────────── */
+    .bg-dot-pattern {
+      background-image: radial-gradient(rgba(249,165,25,0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ─── NAV LOAD ────────────────────────────────────────────── */
+    .nav-load { opacity: 0; transform: translateY(-10px); transition: all 0.8s ease-out; }
+    .nav-load.loaded { opacity: 1; transform: translateY(0); }
+
+    /* ─── GLOW ────────────────────────────────────────────────── */
+    .glow-orange { box-shadow: 0 0 32px 6px rgba(249,165,25,0.25); }
+    .glow-brick  { box-shadow: 0 0 32px 6px rgba(183,88,65,0.2); }
+
+    /* ─── INPUT FOCUS ─────────────────────────────────────────── */
+    .ds-input {
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      border-radius: 6px; padding: 0.625rem 1rem;
+      font-size: 0.875rem; outline: none; width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .ds-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(249,165,25,0.15);
+    }
+    .ds-input::placeholder { color: var(--slate-400); }
+
+    /* ─── ACCORDION ───────────────────────────────────────────── */
+    .accordion-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .accordion-body.open { max-height: 200px; }
+  </style>
+</head>
+
+<body class="bg-white text-slate-900 min-h-screen w-full overflow-x-hidden antialiased selection:bg-orange-100 selection:text-orange-900">
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  NAVIGATION                                               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<nav id="ds-nav" class="nav-load fixed top-0 left-0 right-0 z-[100] bg-white/90 backdrop-blur-md border-b border-slate-100 px-6 h-14 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <span class="w-6 h-6 rounded flex items-center justify-center" style="background: var(--orange);">
+      <span class="iconify w-3.5 h-3.5 text-white" data-icon="solar:pulse-2-bold"></span>
+    </span>
+    <span class="font-bold text-slate-900 tracking-tight text-sm">PneumoSono</span>
+    <span class="text-slate-300 font-normal text-sm hidden sm:block">Design System</span>
+  </div>
+  <div class="hidden md:flex gap-5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+    <a href="#hero"       class="hover:text-orange-500 transition-colors" style="--tw-text-opacity:1">Hero</a>
+    <a href="#typography" class="hover:text-orange-500 transition-colors">Tipografia</a>
+    <a href="#colors"     class="hover:text-orange-500 transition-colors">Cores</a>
+    <a href="#components" class="hover:text-orange-500 transition-colors">Componentes</a>
+    <a href="#icons"      class="hover:text-orange-500 transition-colors">Ícones</a>
+    <a href="#motion"     class="hover:text-orange-500 transition-colors">Animações</a>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="relative flex h-2 w-2">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background:var(--orange)"></span>
+      <span class="relative inline-flex rounded-full h-2 w-2" style="background:var(--orange)"></span>
+    </span>
+    <span class="text-[10px] font-mono text-slate-400">LIVE v1.0</span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  00 · HERO — PRIMEIRA DOBRA                               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="hero" class="relative w-full min-h-screen flex flex-col overflow-hidden bg-white mt-14">
+
+  <!-- Ambient Glow Orbs -->
+  <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div class="animate-glow absolute top-[-15%] right-[-10%] w-[700px] h-[700px] rounded-full blur-[120px]"
+         style="background: radial-gradient(circle, rgba(249,165,25,0.18) 0%, transparent 70%)"></div>
+    <div class="animate-glow delay-300 absolute bottom-[5%] left-[-10%] w-[550px] h-[550px] rounded-full blur-[100px]"
+         style="background: radial-gradient(circle, rgba(183,88,65,0.15) 0%, transparent 70%); animation-delay:2s"></div>
+    <div class="animate-glow delay-500 absolute top-[40%] left-[35%] w-[400px] h-[400px] rounded-full blur-[80px]"
+         style="background: radial-gradient(circle, rgba(249,165,25,0.08) 0%, transparent 70%); animation-delay:4s"></div>
+  </div>
+
+  <!-- Global Grid System -->
+  <div class="fixed inset-0 z-0 pointer-events-none hidden lg:block h-screen">
+    <div class="grid-line-v" style="left:var(--gx-1)"></div>
+    <div class="grid-line-v" style="left:var(--gx-2)">
+      <div class="beam-v" style="animation: beam-v 6s infinite 1s;"></div>
+    </div>
+    <div class="grid-line-v" style="left:var(--gx-3)">
+      <div class="beam-v-brick" style="animation: beam-v 7.5s infinite 3s;"></div>
+    </div>
+    <div class="grid-line-v" style="left:var(--gx-4)"></div>
+    <div class="grid-line-h" style="top:var(--gy-1)"></div>
+    <div class="grid-line-h" style="top:35%">
+      <div class="beam-h-brick" style="animation: beam-h 9s infinite 2s;"></div>
+    </div>
+    <div class="grid-line-h" style="top:70%">
+      <div class="beam-h" style="animation: beam-h 8s infinite 5s;"></div>
+    </div>
+  </div>
+
+  <!-- ── HERO CONTENT LAYER ────────────────────────────────── -->
+  <div class="relative z-10 flex flex-col lg:flex-row items-stretch w-full h-full flex-1 min-h-[calc(100vh-56px)]">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="hidden lg:flex flex-col border-r border-slate-100 w-[22%] pt-16 px-10 justify-between pb-12 relative">
+      <div class="animate-reveal delay-200">
+        <p class="text-sm text-slate-400 leading-relaxed font-light">
+          Sistema de design vivo para a identidade visual PneumoSono — sons do sono, clareza de cada respiração.
+        </p>
+      </div>
+
+      <!-- Corner Markers -->
+      <div class="marker" style="bottom:-2.5px; left:-2.5px"></div>
+      <div class="marker" style="bottom:-2.5px; right:-2.5px"></div>
+      <!-- Beam -->
+      <div class="absolute bottom-0 left-0 right-0 h-[1px] overflow-hidden">
+        <div class="beam-h" style="animation: beam-h 6s infinite 1.5s;"></div>
+      </div>
+
+      <div class="animate-reveal delay-300">
+        <p class="text-[10px] font-semibold tracking-widest text-slate-300 uppercase mb-4">Princípios</p>
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-2 text-slate-400 font-semibold">
+            <span class="iconify w-5 h-5" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span>
+            Clareza
+          </div>
+          <div class="flex items-center gap-2 text-slate-400 font-semibold">
+            <span class="iconify w-5 h-5" data-icon="solar:shield-check-linear" style="color:var(--brick)"></span>
+            Confiança
+          </div>
+          <div class="flex items-center gap-2 text-slate-400 font-semibold">
+            <span class="iconify w-5 h-5" data-icon="solar:star-shine-linear" style="color:var(--orange)"></span>
+            Precisão
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER HERO -->
+    <div class="flex-1 flex flex-col justify-center items-center lg:items-start px-8 lg:px-16 xl:px-20 pt-20 lg:pt-0 relative">
+
+      <!-- System badge -->
+      <div class="animate-reveal delay-100 mb-8 flex items-center gap-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+             style="border-color: rgba(249,165,25,0.3); background: rgba(249,165,25,0.06); color: var(--orange-dark)">
+          <span class="relative flex h-1.5 w-1.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background:var(--orange)"></span>
+            <span class="relative inline-flex rounded-full h-1.5 w-1.5" style="background:var(--orange)"></span>
+          </span>
+          Design System
+        </div>
+        <div class="h-px w-12 bg-slate-200"></div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase">2024</span>
+      </div>
+
+      <!-- GIANT TRANSPARENT HEADLINE -->
+      <h1 class="text-outline-dark leading-none tracking-tighter mb-2 text-center lg:text-left animate-reveal delay-200"
+          style="font-size: clamp(3.5rem, 9vw, 8rem); font-weight:700; -webkit-text-stroke: 1.5px #e2e8f0; color: transparent;">
+        Pneumo
+      </h1>
+      <h1 class="leading-none tracking-tighter mb-8 text-center lg:text-left animate-reveal delay-300"
+          style="font-size: clamp(3.5rem, 9vw, 8rem); font-weight:700; color: var(--orange);">
+        Sono
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="animate-reveal delay-400 text-lg text-slate-400 font-light max-w-md mb-12 text-center lg:text-left leading-relaxed">
+        Identidade visual consistente para diagnóstico do sono. Cada token, cor e componente documentado.
+      </p>
+
+      <!-- CTA Row -->
+      <div class="animate-reveal delay-500 flex flex-wrap gap-4 items-center justify-center lg:justify-start">
+        <!-- Primary CTA -->
+        <button class="btn-shimmer group flex items-center gap-3 pl-6 pr-2 py-2.5 rounded-full text-white text-sm font-semibold transition-all shadow-lg"
+                style="background: var(--orange); box-shadow: 0 4px 20px rgba(249,165,25,0.35);"
+                onmouseover="this.style.boxShadow='0 6px 28px rgba(249,165,25,0.5)'"
+                onmouseout="this.style.boxShadow='0 4px 20px rgba(249,165,25,0.35)'">
+          Explorar System
+          <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
+            <span class="iconify w-4 h-4 text-white" data-icon="solar:arrow-right-linear"></span>
+          </div>
+        </button>
+        <!-- Secondary CTA -->
+        <button class="group flex items-center gap-3 pl-6 pr-2 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-full transition-all shadow-sm text-sm font-medium text-slate-700">
+          Ver Componentes
+          <div class="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 group-hover:bg-orange-50 transition-colors"
+               style="--tw-group-hover-color: var(--orange)">
+            <span class="iconify w-4 h-4" data-icon="solar:layers-minimalistic-linear"
+                  style="transition: color 0.2s" onmouseover="" ></span>
+          </div>
+        </button>
+        <!-- Status -->
+        <div class="flex flex-col text-left gap-0.5">
+          <span class="text-[10px] font-semibold text-slate-600 uppercase tracking-wide">Status</span>
+          <div class="flex items-center gap-1.5">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background:#10b981"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">LIVE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="hidden lg:flex flex-col border-l border-slate-100 w-[28%] relative overflow-hidden">
+
+      <!-- Top image area -->
+      <div class="relative flex-1 border-b border-slate-100 overflow-hidden group"
+           style="background: linear-gradient(135deg, #fff7e6 0%, #fdf2ef 50%, #f8fafc 100%)">
+        <!-- Markers -->
+        <div class="marker" style="top:-2.5px; left:-2.5px"></div>
+        <div class="marker" style="top:-2.5px; right:-2.5px"></div>
+        <div class="absolute top-0 bottom-0 left-[-1px] w-[1px] overflow-hidden z-20">
+          <div class="beam-v" style="animation: beam-v 5s infinite;"></div>
+        </div>
+
+        <!-- Abstract Waveform SVG -->
+        <div class="absolute inset-0 flex items-center justify-center p-8">
+          <svg viewBox="0 0 300 150" class="w-full max-w-[280px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="draw-path" d="M0,75 Q15,75 20,75 T40,40 T60,110 T80,30 T100,120 T120,20 T140,100 T160,50 T180,90 T200,60 T220,75 T240,75 T260,75 T300,75"
+                  stroke="#f9a519" stroke-width="2.5" stroke-linecap="round"/>
+            <path style="stroke-dasharray:600; stroke-dashoffset:600; animation: draw-dash 2.2s cubic-bezier(0.16,1,0.3,1) forwards 0.8s;"
+                  d="M0,75 Q20,75 30,80 T60,70 T90,85 T120,68 T150,78 T180,72 T210,76 T240,75 T300,75"
+                  stroke="#b75841" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/>
+          </svg>
+        </div>
+
+        <!-- Float element -->
+        <div class="animate-float absolute bottom-6 right-6 bg-white/90 backdrop-blur border border-orange-100 p-3 rounded-xl shadow-lg flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: var(--orange-subtle)">
+            <span class="iconify w-4 h-4" data-icon="solar:health-linear" style="color: var(--orange)"></span>
+          </span>
+          <div>
+            <p class="text-[10px] font-mono text-slate-400 uppercase">SpO2</p>
+            <p class="text-sm font-bold text-slate-900">98%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Card -->
+      <div class="relative p-7 animate-reveal delay-300">
+        <div class="absolute top-[-1px] left-0 right-0 h-[1px] overflow-hidden">
+          <div class="beam-h-brick" style="animation: beam-h 7s infinite reverse;"></div>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="iconify w-4 h-4" data-icon="solar:moon-sleep-linear" style="color: var(--orange)"></span>
+          <span class="text-[10px] font-semibold uppercase tracking-widest" style="color: var(--orange)">Diagnóstico</span>
+        </div>
+        <h3 class="text-lg font-semibold text-slate-900 tracking-tight mb-2">Análise do Sono</h3>
+        <p class="text-sm text-slate-400 font-light leading-relaxed border-l-2 pl-3" style="border-color: var(--orange-light)">
+          Componentes modulares para plataformas de saúde respiratória.
+        </p>
+        <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
+          <div class="flex -space-x-1">
+            <span class="w-2 h-2 rounded-full" style="background: var(--orange)"></span>
+            <span class="w-2 h-2 rounded-full" style="background: var(--brick)"></span>
+            <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+          </div>
+          <button class="text-xs font-semibold uppercase tracking-wide flex items-center gap-1 transition-colors hover:opacity-70" style="color: var(--orange)">
+            Ver Specs
+            <span class="iconify w-3.5 h-3.5" data-icon="solar:arrow-right-linear"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARQUEE STRIP -->
+  <div class="relative z-10 border-t border-slate-100 py-4 overflow-hidden mask-linear-fade bg-white/80 backdrop-blur-sm">
+    <div class="flex w-max animate-marquee items-center gap-12">
+      <template id="marquee-item">
+        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3">
+          <span class="iconify w-3 h-3" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span>
+          Design System
+        </span>
+      </template>
+      <!-- Items duplicados para loop -->
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span> Tipografia</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:palette-linear" style="color:var(--brick)"></span> Cores</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:layers-minimalistic-linear" style="color:var(--orange)"></span> Componentes</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:widget-linear" style="color:var(--brick)"></span> Layout</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:bolt-linear" style="color:var(--orange)"></span> Animações</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:moon-sleep-linear" style="color:var(--brick)"></span> PneumoSono</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:health-linear" style="color:var(--orange)"></span> Diagnóstico</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:shield-check-linear" style="color:var(--brick)"></span> Precisão</span>
+      <!-- duplicata para loop sem falha -->
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span> Tipografia</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:palette-linear" style="color:var(--brick)"></span> Cores</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:layers-minimalistic-linear" style="color:var(--orange)"></span> Componentes</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:widget-linear" style="color:var(--brick)"></span> Layout</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:bolt-linear" style="color:var(--orange)"></span> Animações</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:moon-sleep-linear" style="color:var(--brick)"></span> PneumoSono</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:health-linear" style="color:var(--orange)"></span> Diagnóstico</span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-slate-300 flex items-center gap-3"><span class="iconify w-3 h-3" data-icon="solar:shield-check-linear" style="color:var(--brick)"></span> Precisão</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  01 · TIPOGRAFIA                                          -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="typography" class="ds-section relative z-10 bg-white">
+  <!-- Subtle grid bg -->
+  <div class="absolute inset-0 pointer-events-none hidden lg:block">
+    <div class="grid-line-v" style="left:6%"></div>
+    <div class="grid-line-v" style="left:28%"></div>
+    <div class="grid-line-v" style="left:62%"></div>
+    <div class="grid-line-v" style="right:6%"></div>
+  </div>
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-[6%] relative z-10">
+    <span class="ds-label scroll-reveal">01 / Tipografia</span>
+
+    <!-- Type Scale Table -->
+    <div class="grid grid-cols-1 gap-0">
+
+      <!-- Display -->
+      <div class="scroll-reveal flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-10">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Display</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">Plus Jakarta Sans · 700</p>
+        </div>
+        <div class="lg:w-3/5">
+          <span class="text-outline-orange leading-none tracking-tight"
+                style="font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(2.5rem,6vw,5rem); font-weight:700; -webkit-text-stroke:2px var(--orange); color:transparent;">
+            PneumoSono
+          </span>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400 leading-relaxed">
+          5rem · 1.0<br>letter: −0.02em<br>AA ✓
+        </div>
+      </div>
+
+      <!-- H1 -->
+      <div class="scroll-reveal delay-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Heading 1</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">700 · 3.5rem</p>
+        </div>
+        <div class="lg:w-3/5">
+          <h1 class="text-5xl lg:text-[3.5rem] font-bold text-slate-900 tracking-tight leading-none">
+            Diagnóstico <span style="color:var(--orange)">Preciso</span>
+          </h1>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400 leading-relaxed">
+          3.5rem · 1.0<br>letter: −0.02em<br>transform: none
+        </div>
+      </div>
+
+      <!-- H2 -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Heading 2</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">600 · 2.5rem</p>
+        </div>
+        <div class="lg:w-3/5">
+          <h2 class="text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
+            Análise do Sono em Tempo Real
+          </h2>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400 leading-relaxed">
+          2.5rem · 1.15<br>letter: −0.015em
+        </div>
+      </div>
+
+      <!-- H3 -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Heading 3</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">600 · 1.875rem</p>
+        </div>
+        <div class="lg:w-3/5">
+          <h3 class="text-3xl font-semibold text-slate-900 tracking-tight">Saturação de Oxigênio</h3>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400 leading-relaxed">
+          1.875rem · 1.25<br>letter: −0.01em
+        </div>
+      </div>
+
+      <!-- H4 -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Heading 4</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">600 · 1.25rem</p>
+        </div>
+        <div class="lg:w-3/5">
+          <h4 class="text-xl font-semibold text-slate-900 tracking-tight">Relatório de Polissonografia</h4>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400">1.25rem · 1.3</div>
+      </div>
+
+      <!-- H5 / H6 -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">H5 / H6</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">600 · 1rem / 0.875rem</p>
+        </div>
+        <div class="lg:w-3/5 flex flex-col gap-3">
+          <h5 class="text-base font-semibold text-slate-800 tracking-tight">Eventos Respiratórios</h5>
+          <h6 class="text-sm font-semibold text-slate-600 tracking-tight">Índice de Apneia-Hipopneia</h6>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400 leading-relaxed">1rem / 0.875rem<br>letter: 0</div>
+      </div>
+
+      <!-- Body Large -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Body LG</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">Inter · 300 · 1.125rem</p>
+        </div>
+        <div class="lg:w-3/5">
+          <p class="text-lg text-slate-500 font-light leading-relaxed max-w-lg">
+            Monitoramos continuamente os padrões respiratórios para garantir o mais alto nível de diagnóstico. Nossos modelos preditivos auxiliam na detecção precoce de apneia obstrutiva do sono.
+          </p>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400">1.125rem · 1.625<br>weight: 300</div>
+      </div>
+
+      <!-- Body Regular -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Body</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">Inter · 400 · 1rem</p>
+        </div>
+        <div class="lg:w-3/5">
+          <p class="text-base text-slate-500 leading-relaxed max-w-lg">
+            A PneumoSono integra tecnologia de ponta com cuidado humanizado para um novo padrão em medicina do sono.
+          </p>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400">1rem · 1.5<br>weight: 400</div>
+      </div>
+
+      <!-- Body SM + Caption -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Body SM · Caption</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">0.875rem · 0.75rem</p>
+        </div>
+        <div class="lg:w-3/5 flex flex-col gap-3">
+          <p class="text-sm text-slate-500 leading-snug">Dados coletados durante polissonografia ambulatorial.</p>
+          <p class="text-xs text-slate-400 leading-snug">Última atualização: 03 Mai 2026 · v2.4.1</p>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400">0.875 / 0.75rem</div>
+      </div>
+
+      <!-- Label / Mono -->
+      <div class="scroll-reveal delay-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6 py-8">
+        <div class="lg:w-1/5">
+          <p class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">Label · Mono</p>
+          <p class="text-[10px] text-slate-300 font-mono mt-1">Space Mono · 0.625rem</p>
+        </div>
+        <div class="lg:w-3/5 flex flex-wrap gap-4 items-center">
+          <span class="font-mono-ds text-[10px] text-slate-400 uppercase tracking-widest">SpO2 · IAH · CPAP</span>
+          <span class="font-mono-ds text-[10px] uppercase tracking-widest" style="color:var(--orange)">Status: Ativo</span>
+          <span class="font-mono-ds text-[10px] text-slate-300 uppercase tracking-widest">v1.0.0</span>
+        </div>
+        <div class="lg:w-1/5 text-right font-mono text-[10px] text-slate-400">0.625rem · widest</div>
+      </div>
+    </div>
+
+    <!-- Font Family Grid -->
+    <div class="scroll-reveal mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-6 border border-slate-100 rounded-lg bg-slate-50/50">
+        <p class="ds-label mb-3">Primary</p>
+        <p class="text-2xl font-semibold text-slate-900" style="font-family:'Plus Jakarta Sans',sans-serif">Plus Jakarta Sans</p>
+        <p class="text-xs text-slate-400 mt-2 font-mono">Weights: 400, 500, 600, 700<br>CDN: Google Fonts</p>
+      </div>
+      <div class="p-6 border border-slate-100 rounded-lg bg-slate-50/50">
+        <p class="ds-label mb-3">Body / UI</p>
+        <p class="text-2xl font-semibold text-slate-900" style="font-family:'Inter',sans-serif">Inter</p>
+        <p class="text-xs text-slate-400 mt-2 font-mono">Weights: 300, 400, 500, 600<br>CDN: Google Fonts</p>
+      </div>
+      <div class="p-6 border border-slate-100 rounded-lg bg-slate-50/50">
+        <p class="ds-label mb-3">Monospace</p>
+        <p class="text-2xl font-semibold text-slate-900 font-mono">Space Mono</p>
+        <p class="text-xs text-slate-400 mt-2 font-mono">Weights: 400, 700<br>Usage: labels, data, code</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  02 · SISTEMA DE CORES                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="colors" class="ds-section relative z-10" style="background:var(--slate-50)">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-[6%]">
+    <span class="ds-label scroll-reveal">02 / Sistema de Cores</span>
+
+    <!-- Brand -->
+    <div class="scroll-reveal mb-12">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-6 font-mono">— Brand Principal</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-5">
+
+        <div class="scroll-reveal">
+          <div class="ds-swatch glow-orange transition-transform hover:scale-105 duration-300" style="background: #f9a519"></div>
+          <p class="text-xs font-mono text-slate-600 font-semibold">Laranja</p>
+          <p class="text-[10px] font-mono text-slate-400 mt-0.5">#f9a519</p>
+          <p class="text-[10px] text-slate-400">rgb(249,165,25)</p>
+          <p class="text-[10px] text-slate-400">hsl(39, 95%, 54%)</p>
+          <p class="text-[10px] font-semibold mt-1" style="color:var(--orange)">Primary · CTA · Active</p>
+        </div>
+
+        <div class="scroll-reveal delay-100">
+          <div class="ds-swatch transition-transform hover:scale-105 duration-300" style="background: #d4880f"></div>
+          <p class="text-xs font-mono text-slate-600 font-semibold">Laranja Dark</p>
+          <p class="text-[10px] font-mono text-slate-400 mt-0.5">#d4880f</p>
+          <p class="text-[10px] text-slate-400">rgb(212,136,15)</p>
+          <p class="text-[10px] font-semibold mt-1 text-slate-500">Hover · Focus</p>
+        </div>
+
+        <div class="scroll-reveal delay-200">
+          <div class="ds-swatch transition-transform hover:scale-105 duration-300" style="background: #fcd07f"></div>
+          <p class="text-xs font-mono text-slate-600 font-semibold">Laranja Light</p>
+          <p class="text-[10px] font-mono text-slate-400 mt-0.5">#fcd07f</p>
+          <p class="text-[10px] font-semibold mt-1 text-slate-500">Borders · Tints</p>
+        </div>
+
+        <div class="scroll-reveal delay-200">
+          <div class="ds-swatch transition-transform hover:scale-105 duration-300 border-2" style="background: #fff7e6; border-color:#fcd07f"></div>
+          <p class="text-xs font-mono text-slate-600 font-semibold">Laranja Subtle</p>
+          <p class="text-[10px] font-mono text-slate-400 mt-0.5">#fff7e6</p>
+          <p class="text-[10px] font-semibold mt-1 text-slate-500">Backgrounds</p>
+        </div>
+
+        <div class="scroll-reveal delay-200">
+          <div class="ds-swatch glow-brick transition-transform hover:scale-105 duration-300" style="background: #b75841"></div>
+          <p class="text-xs font-mono text-slate-600 font-semibold">Tijolo</p>
+          <p class="text-[10px] font-mono text-slate-400 mt-0.5">#b75841</p>
+          <p class="text-[10px] text-slate-400">rgb(183,88,65)</p>
+          <p class="text-[10px] text-slate-400">hsl(13, 47%, 48%)</p>
+          <p class="text-[10px] font-semibold mt-1" style="color:var(--brick)">Secondary · Accent</p>
+        </div>
+
+        <div class="scroll-reveal delay-300">
+          <div class="ds-swatch transition-transform hover:scale-105 duration-300" style="background: #8f3e2d"></div>
+          <p class="text-xs font-mono text-slate-600 font-semibold">Tijolo Dark</p>
+          <p class="text-[10px] font-mono text-slate-400 mt-0.5">#8f3e2d</p>
+          <p class="text-[10px] font-semibold mt-1 text-slate-500">Hover · Deep</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Opacity Variants -->
+    <div class="scroll-reveal mb-12">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-6 font-mono">— Variantes de Opacidade (Laranja)</p>
+      <div class="grid grid-cols-4 md:grid-cols-8 gap-3">
+        <div v-for="o in [100,80,60,40,20,10,5]" class="flex flex-col items-center gap-1">
+        </div>
+        <div class="text-center"><div class="h-10 rounded-md" style="background:rgba(249,165,25,1)"></div><p class="text-[9px] font-mono text-slate-400 mt-1">100%</p></div>
+        <div class="text-center"><div class="h-10 rounded-md" style="background:rgba(249,165,25,0.80)"></div><p class="text-[9px] font-mono text-slate-400 mt-1">80%</p></div>
+        <div class="text-center"><div class="h-10 rounded-md" style="background:rgba(249,165,25,0.60)"></div><p class="text-[9px] font-mono text-slate-400 mt-1">60%</p></div>
+        <div class="text-center"><div class="h-10 rounded-md" style="background:rgba(249,165,25,0.40)"></div><p class="text-[9px] font-mono text-slate-400 mt-1">40%</p></div>
+        <div class="text-center"><div class="h-10 rounded-md" style="background:rgba(249,165,25,0.20)"></div><p class="text-[9px] font-mono text-slate-400 mt-1">20%</p></div>
+        <div class="text-center"><div class="h-10 rounded-md border border-slate-200" style="background:rgba(249,165,25,0.10)"></div><p class="text-[9px] font-mono text-slate-400 mt-1">10%</p></div>
+        <div class="text-center"><div class="h-10 rounded-md border border-slate-200" style="background:rgba(249,165,25,0.05)"></div><p class="text-[9px] font-mono text-slate-400 mt-1">5%</p></div>
+      </div>
+    </div>
+
+    <!-- Gradients -->
+    <div class="scroll-reveal mb-12">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-6 font-mono">— Gradientes</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div>
+          <div class="ds-swatch" style="background: linear-gradient(135deg, #f9a519, #b75841)"></div>
+          <p class="text-xs font-mono text-slate-500">Brand Gradient<br>#f9a519 → #b75841</p>
+        </div>
+        <div>
+          <div class="ds-swatch" style="background: linear-gradient(135deg, #fff7e6, #fdf2ef)"></div>
+          <p class="text-xs font-mono text-slate-500">Subtle Warm<br>bg-surfaces, cards</p>
+        </div>
+        <div>
+          <div class="ds-swatch" style="background: linear-gradient(to right, transparent, rgba(249,165,25,0.2), transparent)"></div>
+          <p class="text-xs font-mono text-slate-500">Beam Gradient<br>grid lines, accents</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Neutrals -->
+    <div class="scroll-reveal mb-12">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-6 font-mono">— Neutros (Slate)</p>
+      <div class="grid grid-cols-3 md:grid-cols-6 lg:grid-cols-8 gap-4">
+        <div><div class="ds-swatch bg-slate-900"></div><p class="text-[10px] font-mono text-slate-500">900 · #0f172a</p></div>
+        <div><div class="ds-swatch bg-slate-700"></div><p class="text-[10px] font-mono text-slate-500">700 · #334155</p></div>
+        <div><div class="ds-swatch bg-slate-500"></div><p class="text-[10px] font-mono text-slate-500">500 · #64748b</p></div>
+        <div><div class="ds-swatch bg-slate-400"></div><p class="text-[10px] font-mono text-slate-500">400 · #94a3b8</p></div>
+        <div><div class="ds-swatch bg-slate-300"></div><p class="text-[10px] font-mono text-slate-500">300 · #cbd5e1</p></div>
+        <div><div class="ds-swatch bg-slate-200"></div><p class="text-[10px] font-mono text-slate-500">200 · #e2e8f0</p></div>
+        <div><div class="ds-swatch bg-slate-100 border border-slate-200"></div><p class="text-[10px] font-mono text-slate-500">100 · #f1f5f9</p></div>
+        <div><div class="ds-swatch bg-white border border-slate-200"></div><p class="text-[10px] font-mono text-slate-500">White · #ffffff</p></div>
+      </div>
+    </div>
+
+    <!-- Semantic Roles -->
+    <div class="scroll-reveal">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-6 font-mono">— Papéis Semânticos</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-5 rounded-lg border border-slate-200 bg-white">
+          <div class="w-8 h-8 rounded-md mb-3" style="background:var(--orange)"></div>
+          <p class="text-xs font-semibold text-slate-800 mb-1">Primary</p>
+          <p class="text-[10px] font-mono text-slate-400">CTA, links, active states<br>Contrast AA: ✓ (on white)</p>
+        </div>
+        <div class="p-5 rounded-lg border border-slate-200 bg-white">
+          <div class="w-8 h-8 rounded-md mb-3" style="background:var(--brick)"></div>
+          <p class="text-xs font-semibold text-slate-800 mb-1">Secondary</p>
+          <p class="text-[10px] font-mono text-slate-400">Decorative, accent, gradients<br>Contrast AA: ✓ (on white)</p>
+        </div>
+        <div class="p-5 rounded-lg border border-slate-200 bg-white">
+          <div class="w-8 h-8 rounded-md mb-3 bg-emerald-500"></div>
+          <p class="text-xs font-semibold text-slate-800 mb-1">Success / Live</p>
+          <p class="text-[10px] font-mono text-slate-400">#10b981 · Online indicators<br>Pulse animations</p>
+        </div>
+        <div class="p-5 rounded-lg border border-slate-200 bg-white">
+          <div class="w-8 h-8 rounded-md mb-3 bg-red-500"></div>
+          <p class="text-xs font-semibold text-slate-800 mb-1">Danger / Alert</p>
+          <p class="text-[10px] font-mono text-slate-400">#ef4444 · Critical alerts<br>Error states</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  03 · COMPONENTES UI                                      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="components" class="ds-section relative z-10 bg-white">
+  <!-- Dot pattern bg -->
+  <div class="absolute inset-0 pointer-events-none bg-dot-pattern opacity-60"></div>
+  <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to bottom, white 0%, transparent 10%, transparent 90%, white 100%)"></div>
+
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-[6%] relative z-10">
+    <span class="ds-label scroll-reveal">03 / Componentes UI</span>
+
+    <!-- ── BUTTONS ──────────────────────────────────────────── -->
+    <div class="scroll-reveal mb-16">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Botões</h4>
+      <div class="flex flex-wrap gap-6 items-center">
+
+        <!-- Primary Orange -->
+        <div class="flex flex-col items-center gap-2">
+          <button class="btn-shimmer group flex items-center gap-3 pl-6 pr-2 py-2.5 rounded-full text-white text-sm font-semibold transition-all shadow-md hover:shadow-lg"
+                  style="background:var(--orange); box-shadow: 0 4px 16px rgba(249,165,25,0.35);"
+                  onmouseover="this.style.background='var(--orange-dark)'"
+                  onmouseout="this.style.background='var(--orange)'">
+            Agendar Consulta
+            <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
+              <span class="iconify w-4 h-4 text-white" data-icon="solar:arrow-right-linear"></span>
+            </div>
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Primary Pill</span>
+        </div>
+
+        <!-- Secondary Pill (outline orange) -->
+        <div class="flex flex-col items-center gap-2">
+          <button class="group flex items-center gap-3 pl-6 pr-2 py-2.5 rounded-full text-sm font-semibold border-2 transition-all"
+                  style="color:var(--orange); border-color:var(--orange); background:var(--orange-subtle)"
+                  onmouseover="this.style.background='var(--orange)'; this.style.color='white'"
+                  onmouseout="this.style.background='var(--orange-subtle)'; this.style.color='var(--orange)'">
+            Ver Resultados
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                 style="background: rgba(249,165,25,0.15)">
+              <span class="iconify w-4 h-4" data-icon="solar:arrow-right-linear"></span>
+            </div>
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Secondary Outline</span>
+        </div>
+
+        <!-- Ghost / White -->
+        <div class="flex flex-col items-center gap-2">
+          <button class="group flex items-center gap-3 pl-6 pr-2 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-full transition-all shadow-sm text-sm font-medium text-slate-700">
+            Saiba Mais
+            <div class="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 group-hover:text-orange-500 group-hover:bg-orange-50 transition-all">
+              <span class="iconify w-4 h-4" data-icon="solar:arrow-right-linear"></span>
+            </div>
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Ghost Pill</span>
+        </div>
+
+        <!-- Dark CTA -->
+        <div class="flex flex-col items-center gap-2">
+          <button class="btn-shimmer bg-slate-900 text-white pl-8 pr-6 py-3.5 rounded-lg font-semibold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all flex items-center gap-4 group shadow-lg hover:shadow-xl">
+            Iniciar Diagnóstico
+            <div class="w-6 h-6 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform"
+                 style="background:var(--orange)">
+              <span class="iconify w-3.5 h-3.5 text-white" data-icon="solar:arrow-right-linear"></span>
+            </div>
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Dark CTA</span>
+        </div>
+
+        <!-- Brick Accent -->
+        <div class="flex flex-col items-center gap-2">
+          <button class="btn-shimmer text-white px-6 py-3 rounded-lg text-sm font-semibold transition-all shadow-md hover:shadow-lg flex items-center gap-2"
+                  style="background:var(--brick); box-shadow: 0 4px 14px rgba(183,88,65,0.3)"
+                  onmouseover="this.style.background='var(--brick-dark)'"
+                  onmouseout="this.style.background='var(--brick)'">
+            <span class="iconify w-4 h-4" data-icon="solar:shield-check-linear"></span>
+            Relatório Completo
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Brick Accent</span>
+        </div>
+
+        <!-- Disabled -->
+        <div class="flex flex-col items-center gap-2">
+          <button disabled class="px-6 py-3 rounded-lg text-sm font-semibold bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200">
+            Indisponível
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Disabled</span>
+        </div>
+
+        <!-- Icon-only -->
+        <div class="flex flex-col items-center gap-2">
+          <button data-tooltip="Adicionar exame" class="w-10 h-10 rounded-full flex items-center justify-center text-white transition-all shadow-md hover:scale-110"
+                  style="background:var(--orange); box-shadow: 0 3px 12px rgba(249,165,25,0.4)">
+            <span class="iconify w-5 h-5" data-icon="solar:add-circle-bold"></span>
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Icon Only</span>
+        </div>
+
+        <!-- Text Link -->
+        <div class="flex flex-col items-center gap-2">
+          <button class="text-xs font-semibold uppercase tracking-wide flex items-center gap-1 transition-colors hover:opacity-70" style="color:var(--orange)">
+            Ver Detalhes
+            <span class="iconify w-3.5 h-3.5" data-icon="solar:arrow-right-linear"></span>
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">Text Link</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INPUTS ────────────────────────────────────────────── -->
+    <div class="scroll-reveal mb-16">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Inputs</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-3xl">
+        <div>
+          <label class="ds-label text-slate-500 mb-1">Nome do Paciente</label>
+          <input type="text" class="ds-input" placeholder="João Silva"/>
+        </div>
+        <div>
+          <label class="ds-label text-slate-500 mb-1">Data de Nascimento</label>
+          <input type="date" class="ds-input"/>
+        </div>
+        <div>
+          <label class="ds-label text-slate-500 mb-1">CPF</label>
+          <input type="text" class="ds-input" placeholder="000.000.000-00"/>
+        </div>
+        <div>
+          <label class="ds-label text-slate-500 mb-1">Médico Responsável</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 iconify w-4 h-4 text-slate-400" data-icon="solar:user-check-linear"></span>
+            <input type="text" class="ds-input pl-9" placeholder="Dr. Ana Souza"/>
+          </div>
+        </div>
+        <div>
+          <label class="ds-label text-slate-500 mb-1">Diagnóstico (focus me)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 iconify w-4 h-4 text-slate-400" data-icon="solar:heart-pulse-linear"></span>
+            <input type="text" class="ds-input pl-9" placeholder="Apneia obstrutiva..." autofocus/>
+          </div>
+        </div>
+        <div>
+          <label class="ds-label text-slate-500 mb-1">Observações</label>
+          <textarea class="ds-input resize-none" rows="2" placeholder="Notas clínicas..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BADGES ────────────────────────────────────────────── -->
+    <div class="scroll-reveal mb-16">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Badges & Indicadores</h4>
+      <div class="flex flex-wrap gap-4 items-center">
+
+        <!-- Live Orange -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border"
+             style="background:var(--orange-subtle); border-color:rgba(249,165,25,0.3); color:var(--orange-dark)">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background:var(--orange)"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2" style="background:var(--orange)"></span>
+          </span>
+          Em Exame
+        </div>
+
+        <!-- Live Emerald -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-widest">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          Sistema Online
+        </div>
+
+        <!-- Mono badge -->
+        <span class="text-[10px] font-mono border rounded px-2 py-1" style="color:var(--orange-dark); background:var(--orange-subtle); border-color:rgba(249,165,25,0.2)">
+          IAH: 12.4/h
+        </span>
+        <span class="text-[10px] font-mono border rounded px-2 py-1" style="color:var(--brick-dark); background:var(--brick-subtle); border-color:rgba(183,88,65,0.2)">
+          CPAP: 8 cmH₂O
+        </span>
+        <span class="text-[10px] font-mono bg-slate-900 text-white border border-slate-700 rounded px-2 py-1">
+          SpO2: 97%
+        </span>
+
+        <!-- Icon Box -->
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center border transition-transform hover:scale-110" style="background:var(--orange-subtle); border-color:rgba(249,165,25,0.2); color:var(--orange)">
+          <span class="iconify w-5 h-5" data-icon="solar:pulse-2-linear"></span>
+        </div>
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center border transition-transform hover:scale-110" style="background:var(--brick-subtle); border-color:rgba(183,88,65,0.2); color:var(--brick)">
+          <span class="iconify w-5 h-5" data-icon="solar:moon-sleep-linear"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CARDS ─────────────────────────────────────────────── -->
+    <div class="scroll-reveal mb-16">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Cards & Containers</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Feature Card (flashlight) -->
+        <div class="flashlight-card group bg-white border border-slate-200 hover:border-orange-200 rounded-xl p-7 shadow-sm hover:shadow-md transition-all duration-300"
+             onmousemove="this.style.setProperty('--mouse-x', (event.clientX - this.getBoundingClientRect().left)+'px'); this.style.setProperty('--mouse-y', (event.clientY - this.getBoundingClientRect().top)+'px')">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-transform group-hover:scale-110 duration-300"
+               style="background:var(--orange-subtle)">
+            <span class="iconify w-6 h-6" data-icon="solar:moon-sleep-linear" style="color:var(--orange)"></span>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900 mb-2 tracking-tight">Estudo do Sono</h3>
+          <p class="text-sm text-slate-500 font-normal leading-relaxed">Polissonografia completa com monitoramento de múltiplos canais fisiológicos durante o sono.</p>
+        </div>
+
+        <!-- Stat Card -->
+        <div class="group cursor-default p-7 border border-slate-100 hover:border-orange-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-all duration-300">
+          <div class="text-4xl font-bold tracking-tight mb-2 transition-colors group-hover:text-orange-500" style="color:var(--slate-900)">98.6%</div>
+          <div class="h-0.5 w-12 mb-3 transition-all duration-700 ease-out group-hover:w-full rounded-full"
+               style="background: linear-gradient(90deg, var(--orange), var(--brick))"></div>
+          <p class="text-sm text-slate-500 leading-snug">Precisão diagnóstica em todos os estudos</p>
+        </div>
+
+        <!-- Review Card -->
+        <div class="bg-white p-7 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all duration-300">
+          <div class="flex gap-1 mb-4" style="color:var(--orange)">
+            <span class="iconify w-4 h-4" data-icon="solar:star-bold"></span>
+            <span class="iconify w-4 h-4" data-icon="solar:star-bold"></span>
+            <span class="iconify w-4 h-4" data-icon="solar:star-bold"></span>
+            <span class="iconify w-4 h-4" data-icon="solar:star-bold"></span>
+            <span class="iconify w-4 h-4" data-icon="solar:star-bold"></span>
+          </div>
+          <p class="text-sm font-normal leading-relaxed mb-5 text-slate-600">"O diagnóstico da PneumoSono mudou minha qualidade de vida. O acompanhamento foi excepcional."</p>
+          <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-200 to-orange-100 flex items-center justify-center text-[10px] font-bold" style="color:var(--orange-dark)">MR</div>
+            <div>
+              <h4 class="font-medium text-slate-900 text-xs">Maria Rosa</h4>
+              <span class="text-[10px] text-slate-400">Paciente desde 2023</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Card -->
+        <div class="p-6 rounded-xl border transition-all duration-300 hover:shadow-md" style="background:var(--orange-subtle); border-color:rgba(249,165,25,0.25)">
+          <div class="flex items-start gap-3">
+            <span class="iconify w-5 h-5 mt-0.5 flex-shrink-0" data-icon="solar:info-circle-linear" style="color:var(--orange)"></span>
+            <div>
+              <p class="text-sm font-semibold text-slate-800 mb-1">Alerta Clínico</p>
+              <p class="text-xs text-slate-500 leading-relaxed">IAH acima do limiar recomendado. Considerar ajuste de pressão CPAP.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark Card -->
+        <div class="bg-slate-900 p-7 rounded-xl relative overflow-hidden group hover:shadow-2xl transition-all duration-500 col-span-1 md:col-span-2 lg:col-span-1">
+          <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+               style="background: radial-gradient(ellipse at 70% 30%, rgba(249,165,25,0.15), transparent 60%)"></div>
+          <div class="absolute top-6 right-6 opacity-10 group-hover:opacity-20 transition-opacity animate-spin-slow">
+            <span class="iconify w-16 h-16 text-orange-300" data-icon="solar:atom-linear"></span>
+          </div>
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-5" style="background:rgba(249,165,25,0.15)">
+              <span class="iconify w-5 h-5" data-icon="solar:chart-2-linear" style="color:var(--orange)"></span>
+            </div>
+            <h3 class="text-base font-semibold text-white mb-2 tracking-tight">Análise Avançada</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">IA para detecção de padrões anômalos durante o sono.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NAVBAR ─────────────────────────────────────────────── -->
+    <div class="scroll-reveal mb-16">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Navbar</h4>
+      <div class="rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+        <!-- Version 1: Light -->
+        <div class="bg-white/90 backdrop-blur-md border-b border-slate-100 px-6 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-md flex items-center justify-center" style="background:var(--orange)">
+              <span class="iconify w-4 h-4 text-white" data-icon="solar:pulse-2-bold"></span>
+            </span>
+            <span class="text-base font-bold text-slate-900 tracking-tight">PneumoSono</span>
+          </div>
+          <div class="hidden sm:flex gap-6 text-sm font-medium text-slate-500">
+            <a href="#" class="hover:text-slate-900 transition-colors">Serviços</a>
+            <a href="#" class="hover:text-slate-900 transition-colors">Especialistas</a>
+            <a href="#" class="hover:text-slate-900 transition-colors">Diagnóstico</a>
+            <a href="#" class="hover:text-slate-900 transition-colors">Contato</a>
+          </div>
+          <button class="btn-shimmer text-white px-4 py-2 rounded-full text-xs font-semibold" style="background:var(--orange)">
+            Agendar
+          </button>
+        </div>
+        <!-- Version 2: Dark -->
+        <div class="bg-slate-900 px-6 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-md flex items-center justify-center" style="background:rgba(249,165,25,0.15)">
+              <span class="iconify w-4 h-4" data-icon="solar:pulse-2-bold" style="color:var(--orange)"></span>
+            </span>
+            <span class="text-base font-bold text-white tracking-tight">PneumoSono</span>
+          </div>
+          <div class="hidden sm:flex gap-6 text-sm font-medium text-slate-400">
+            <a href="#" class="hover:text-white transition-colors">Serviços</a>
+            <a href="#" class="hover:text-white transition-colors">Portal</a>
+            <a href="#" class="hover:text-white transition-colors">Suporte</a>
+          </div>
+          <button class="text-white px-4 py-2 rounded-full text-xs font-semibold border-2 transition-all hover:text-orange-400" style="border-color:rgba(249,165,25,0.4)">
+            Login
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TOOLTIPS ───────────────────────────────────────────── -->
+    <div class="scroll-reveal mb-16">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Tooltips</h4>
+      <div class="flex flex-wrap gap-6 items-center pt-8">
+        <button data-tooltip="IAH = Índice Apneia-Hipopneia" class="px-4 py-2 text-xs font-mono border rounded-full text-slate-600 border-slate-200 bg-slate-50 hover:border-orange-300 transition-colors">
+          IAH
+        </button>
+        <button data-tooltip="SpO2 = Saturação de Oxigênio" class="px-4 py-2 text-xs font-mono border rounded-full text-slate-600 border-slate-200 bg-slate-50 hover:border-orange-300 transition-colors">
+          SpO2
+        </button>
+        <button data-tooltip="CPAP: Pressão contínua nas vias aéreas" class="px-4 py-2 text-xs font-mono border rounded-full text-slate-600 border-slate-200 bg-slate-50 hover:border-orange-300 transition-colors">
+          CPAP
+        </button>
+        <button data-tooltip="PSG: Polissonografia completa" class="px-4 py-2 text-xs font-mono border rounded-full text-slate-600 border-slate-200 bg-slate-50 hover:border-orange-300 transition-colors">
+          PSG
+        </button>
+        <span class="text-xs text-slate-400 font-mono">← hover para ver</span>
+      </div>
+    </div>
+
+    <!-- ── ACCORDION / FAQ ────────────────────────────────────── -->
+    <div class="scroll-reveal mb-16">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Accordion</h4>
+      <div class="max-w-2xl space-y-0">
+        <div class="border-b border-slate-100 group">
+          <button class="w-full pt-5 pb-5 flex items-center justify-between text-left"
+                  onclick="const b=this.nextElementSibling; b.classList.toggle('open'); this.querySelector('.acc-icon').style.transform = b.classList.contains('open') ? 'rotate(45deg)' : 'rotate(0deg)'">
+            <span class="text-sm font-medium text-slate-800 group-hover:text-orange-500 transition-colors">O que é polissonografia?</span>
+            <span class="iconify acc-icon w-5 h-5 text-slate-400 group-hover:text-orange-400 transition-all duration-300" data-icon="solar:add-circle-linear"></span>
+          </button>
+          <div class="accordion-body">
+            <p class="pb-6 text-sm text-slate-500 font-light leading-relaxed">Exame realizado durante o sono para monitorar múltiplos parâmetros fisiológicos simultaneamente, incluindo atividade cerebral, respiração, batimentos cardíacos e movimentos musculares.</p>
+          </div>
+        </div>
+        <div class="border-b border-slate-100 group">
+          <button class="w-full pt-5 pb-5 flex items-center justify-between text-left"
+                  onclick="const b=this.nextElementSibling; b.classList.toggle('open'); this.querySelector('.acc-icon').style.transform = b.classList.contains('open') ? 'rotate(45deg)' : 'rotate(0deg)'">
+            <span class="text-sm font-medium text-slate-800 group-hover:text-orange-500 transition-colors">Como funciona o CPAP?</span>
+            <span class="iconify acc-icon w-5 h-5 text-slate-400 group-hover:text-orange-400 transition-all duration-300" data-icon="solar:add-circle-linear"></span>
+          </button>
+          <div class="accordion-body">
+            <p class="pb-6 text-sm text-slate-500 font-light leading-relaxed">O CPAP fornece pressão positiva contínua nas vias aéreas, mantendo-as abertas durante o sono e prevenindo episódios de apneia. É o tratamento padrão-ouro para apneia obstrutiva do sono.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MODAL TRIGGER ──────────────────────────────────────── -->
+    <div class="scroll-reveal mb-4">
+      <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-3 mb-8 font-mono">Modal</h4>
+      <button onclick="document.getElementById('demo-modal').classList.add('open')"
+              class="btn-shimmer group flex items-center gap-3 pl-6 pr-2 py-2.5 rounded-full text-white text-sm font-semibold shadow-md"
+              style="background:var(--orange)">
+        Abrir Modal Demo
+        <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
+          <span class="iconify w-4 h-4 text-white" data-icon="solar:maximize-square-2-linear"></span>
+        </div>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  04 · ÍCONES                                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="icons" class="ds-section relative z-10" style="background:var(--slate-50)">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-[6%]">
+    <span class="ds-label scroll-reveal">04 / Ícones (Solar — Iconify)</span>
+
+    <div class="scroll-reveal grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-12 gap-4">
+      <!-- Medical/Health -->
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:heart-pulse-linear" style="--hover-color:var(--orange)"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center leading-tight">heart-pulse</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:pulse-2-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">pulse-2</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:moon-sleep-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">moon-sleep</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:health-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">health</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:stethoscope-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">stethoscope</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:shield-check-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">shield-check</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:user-check-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">user-check</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:calendar-add-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">calendar-add</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:chart-2-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">chart-2</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:graph-up-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">graph-up</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:document-medicine-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">doc-medicine</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:test-tube-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">test-tube</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:arrow-right-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">arrow-right</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:layers-minimalistic-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">layers</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:palette-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">palette</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:star-shine-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">star-shine</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:bolt-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">bolt</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:atom-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">atom</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:info-circle-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">info-circle</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:add-circle-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">add-circle</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:close-circle-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">close-circle</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:check-circle-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">check-circle</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:monitor-camera-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">monitor-cam</span>
+      </div>
+      <div class="icon-card flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:border-orange-100 hover:bg-white transition-all group cursor-default">
+        <span class="iconify w-7 h-7 text-slate-600 group-hover:scale-110 transition-transform" data-icon="solar:users-group-two-rounded-linear"></span>
+        <span class="text-[9px] font-mono text-slate-400 text-center">users-group</span>
+      </div>
+    </div>
+
+    <!-- Size variants -->
+    <div class="scroll-reveal mt-10 flex items-end gap-6 flex-wrap">
+      <p class="text-xs font-mono text-slate-400 uppercase tracking-widest w-full">Tamanhos do ícone:</p>
+      <div class="flex flex-col items-center gap-1"><span class="iconify w-3 h-3 text-slate-500" data-icon="solar:pulse-2-linear"></span><span class="text-[9px] font-mono text-slate-400">12px</span></div>
+      <div class="flex flex-col items-center gap-1"><span class="iconify w-4 h-4 text-slate-500" data-icon="solar:pulse-2-linear"></span><span class="text-[9px] font-mono text-slate-400">16px</span></div>
+      <div class="flex flex-col items-center gap-1"><span class="iconify w-5 h-5 text-slate-500" data-icon="solar:pulse-2-linear"></span><span class="text-[9px] font-mono text-slate-400">20px</span></div>
+      <div class="flex flex-col items-center gap-1"><span class="iconify w-6 h-6 text-slate-500" data-icon="solar:pulse-2-linear"></span><span class="text-[9px] font-mono text-slate-400">24px</span></div>
+      <div class="flex flex-col items-center gap-1"><span class="iconify w-8 h-8 text-slate-500" data-icon="solar:pulse-2-linear"></span><span class="text-[9px] font-mono text-slate-400">32px</span></div>
+      <div class="flex flex-col items-center gap-1"><span class="iconify w-10 h-10 text-slate-500" data-icon="solar:pulse-2-linear"></span><span class="text-[9px] font-mono text-slate-400">40px</span></div>
+      <div class="flex flex-col items-center gap-1"><span class="iconify w-12 h-12" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span><span class="text-[9px] font-mono text-slate-400">48px · brand</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  05 · ANIMAÇÕES                                           -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="motion" class="ds-section relative z-10 bg-white border-b-0">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-[6%]">
+    <span class="ds-label scroll-reveal">05 / Animações & Motion</span>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Reveal Up -->
+      <div class="scroll-reveal p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">reveal-up</p>
+        <div class="bg-slate-50 p-6 rounded-lg overflow-hidden h-24 flex items-center justify-center">
+          <div id="demo-reveal" class="bg-white shadow-sm px-4 py-2 rounded text-sm text-slate-500 text-center cursor-pointer border border-slate-100"
+               onclick="this.classList.remove('animate-reveal'); void this.offsetWidth; this.classList.add('animate-reveal')">
+            Clique para reanimar
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">clip-path + translateY + opacity</p>
+      </div>
+
+      <!-- Beam H -->
+      <div class="scroll-reveal delay-100 p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">beam-h (laranja)</p>
+        <div class="relative h-24 bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+          <div class="beam-h" style="animation: beam-h 2.5s infinite; top: 50%;"></div>
+          <div class="beam-h-brick" style="animation: beam-h 3.5s infinite 1.2s; top: 35%;"></div>
+          <p class="text-slate-600 text-xs font-mono relative z-10">Grid Lines</p>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">gradient + left animation</p>
+      </div>
+
+      <!-- Beam V -->
+      <div class="scroll-reveal delay-200 p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">beam-v (tijolo)</p>
+        <div class="relative h-24 bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+          <div class="beam-v" style="animation: beam-v 2s infinite; left: 33%;"></div>
+          <div class="beam-v-brick" style="animation: beam-v 3s infinite 1s; left: 66%;"></div>
+          <p class="text-slate-600 text-xs font-mono relative z-10">Vertical Beams</p>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">gradient + top animation</p>
+      </div>
+
+      <!-- Float -->
+      <div class="scroll-reveal p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">animate-float</p>
+        <div class="bg-slate-50 p-6 rounded-lg h-28 flex items-center justify-center">
+          <div class="animate-float w-14 h-14 rounded-xl shadow-md flex items-center justify-center" style="background:var(--orange-subtle); border: 2px solid rgba(249,165,25,0.2)">
+            <span class="iconify w-7 h-7" data-icon="solar:health-linear" style="color:var(--orange)"></span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">translateY oscilação 6s ease</p>
+      </div>
+
+      <!-- Glow Pulse -->
+      <div class="scroll-reveal delay-100 p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">animate-glow</p>
+        <div class="bg-slate-50 p-6 rounded-lg h-28 flex items-center justify-center">
+          <div class="animate-glow w-20 h-20 rounded-full" style="background: radial-gradient(circle, rgba(249,165,25,0.6), rgba(183,88,65,0.3))"></div>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">opacity + scale 4s ease-in-out</p>
+      </div>
+
+      <!-- Shimmer -->
+      <div class="scroll-reveal delay-200 p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">btn-shimmer (hover)</p>
+        <div class="bg-slate-50 p-6 rounded-lg h-28 flex items-center justify-center">
+          <button class="btn-shimmer px-6 py-3 rounded-full text-sm font-semibold text-white shadow-md" style="background:var(--orange)">
+            Hover Me ✨
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">light sweep on ::after</p>
+      </div>
+
+      <!-- Ping -->
+      <div class="scroll-reveal p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">animate-ping</p>
+        <div class="bg-slate-50 p-6 rounded-lg h-28 flex items-center justify-center gap-8">
+          <span class="relative flex h-4 w-4">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background:var(--orange)"></span>
+            <span class="relative inline-flex rounded-full h-4 w-4" style="background:var(--orange)"></span>
+          </span>
+          <span class="relative flex h-4 w-4">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-4 w-4 bg-emerald-500"></span>
+          </span>
+          <span class="relative flex h-4 w-4">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background:var(--brick)"></span>
+            <span class="relative inline-flex rounded-full h-4 w-4" style="background:var(--brick)"></span>
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">status · live indicators</p>
+      </div>
+
+      <!-- Marquee -->
+      <div class="scroll-reveal delay-100 p-7 border border-slate-100 rounded-xl bg-white overflow-hidden">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">animate-marquee</p>
+        <div class="overflow-hidden mask-linear-fade py-3 bg-slate-50 rounded-lg">
+          <div class="flex w-max animate-marquee gap-8 items-center">
+            <span class="text-xs font-mono text-slate-400">PneumoSono</span>
+            <span class="iconify w-3 h-3" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span>
+            <span class="text-xs font-mono text-slate-400">Design System</span>
+            <span class="iconify w-3 h-3" data-icon="solar:moon-sleep-linear" style="color:var(--brick)"></span>
+            <span class="text-xs font-mono text-slate-400">Diagnóstico</span>
+            <span class="iconify w-3 h-3" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span>
+            <span class="text-xs font-mono text-slate-400">PneumoSono</span>
+            <span class="iconify w-3 h-3" data-icon="solar:pulse-2-linear" style="color:var(--orange)"></span>
+            <span class="text-xs font-mono text-slate-400">Design System</span>
+            <span class="iconify w-3 h-3" data-icon="solar:moon-sleep-linear" style="color:var(--brick)"></span>
+            <span class="text-xs font-mono text-slate-400">Diagnóstico</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">translateX 30s linear infinite</p>
+      </div>
+
+      <!-- Scroll Reveal -->
+      <div class="scroll-reveal delay-200 p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">scroll-reveal</p>
+        <div class="bg-slate-50 p-6 rounded-lg h-28 flex flex-col items-center justify-center gap-2">
+          <div class="scroll-reveal is-visible w-full h-3 rounded-full" style="background: linear-gradient(90deg, var(--orange), var(--brick))"></div>
+          <div class="scroll-reveal is-visible delay-100 w-3/4 h-3 rounded-full bg-slate-200"></div>
+          <div class="scroll-reveal is-visible delay-200 w-1/2 h-3 rounded-full bg-slate-100"></div>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">IntersectionObserver + translateY</p>
+      </div>
+
+      <!-- SVG Draw -->
+      <div class="scroll-reveal p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">SVG draw-dash (waveform)</p>
+        <div class="bg-slate-50 p-4 rounded-lg h-28 flex items-center justify-center">
+          <svg viewBox="0 0 240 60" class="w-full" fill="none">
+            <path id="wave-path" d="M0,30 Q12,30 15,30 T30,10 T45,50 T60,8 T75,50 T90,12 T105,45 T120,20 T135,40 T150,15 T165,38 T180,30 T210,30 T240,30"
+                  stroke="url(#wave-grad)" stroke-width="2" stroke-linecap="round"
+                  style="stroke-dasharray:800; stroke-dashoffset:800; animation: draw-dash 2s cubic-bezier(0.16,1,0.3,1) forwards 0.3s;"/>
+            <defs>
+              <linearGradient id="wave-grad" x1="0" y1="0" x2="240" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f9a519"/>
+                <stop offset="100%" stop-color="#b75841"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">stroke-dashoffset → 0</p>
+      </div>
+
+      <!-- Text Slide -->
+      <div class="scroll-reveal delay-100 p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">text-reveal-mask</p>
+        <div class="bg-slate-50 p-6 rounded-lg h-28 flex items-center" id="text-reveal-demo">
+          <div class="overflow-hidden">
+            <h2 class="text-3xl font-bold text-slate-900 text-reveal-wrapper reveal-active" style="font-family:'Plus Jakarta Sans',sans-serif">
+              <span class="text-reveal-content" style="animation: textSlide 1.2s cubic-bezier(0.16,1,0.3,1) forwards;">Sono</span>
+            </h2>
+          </div>
+          <div class="overflow-hidden ml-2">
+            <h2 class="text-3xl font-bold text-reveal-wrapper reveal-active" style="font-family:'Plus Jakarta Sans',sans-serif; color:var(--orange)">
+              <span class="text-reveal-content delay-200" style="animation: textSlide 1.2s cubic-bezier(0.16,1,0.3,1) forwards 0.2s;">Sono</span>
+            </h2>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">translateY mask + clip overflow</p>
+      </div>
+
+      <!-- Spin Slow -->
+      <div class="scroll-reveal delay-200 p-7 border border-slate-100 rounded-xl bg-white">
+        <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-4">animate-spin-slow</p>
+        <div class="bg-slate-50 p-6 rounded-lg h-28 flex items-center justify-center">
+          <span class="iconify w-14 h-14 animate-spin-slow" data-icon="solar:atom-linear" style="color:var(--orange)"></span>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 font-mono">rotate 360° 12s linear infinite</p>
+      </div>
+
+    </div>
+
+    <!-- Motion Timing Table -->
+    <div class="scroll-reveal mt-12 overflow-x-auto">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-5 font-mono">— Tabela de Timing & Easing</p>
+      <table class="w-full text-xs font-mono border border-slate-100 rounded-lg overflow-hidden">
+        <thead style="background:var(--orange-subtle)">
+          <tr>
+            <th class="text-left p-3 text-slate-600 font-semibold uppercase tracking-widest text-[10px]">Nome</th>
+            <th class="text-left p-3 text-slate-600 font-semibold uppercase tracking-widest text-[10px]">Duração</th>
+            <th class="text-left p-3 text-slate-600 font-semibold uppercase tracking-widest text-[10px]">Easing</th>
+            <th class="text-left p-3 text-slate-600 font-semibold uppercase tracking-widest text-[10px]">Uso</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr class="hover:bg-slate-50 transition-colors"><td class="p-3 text-orange-500">reveal-up</td><td class="p-3 text-slate-500">1.0s</td><td class="p-3 text-slate-500">cubic-bezier(0.16,1,0.3,1)</td><td class="p-3 text-slate-400">Hero, page load</td></tr>
+          <tr class="hover:bg-slate-50 transition-colors"><td class="p-3 text-orange-500">beam-h/v</td><td class="p-3 text-slate-500">5–9s ∞</td><td class="p-3 text-slate-500">linear</td><td class="p-3 text-slate-400">Grid background</td></tr>
+          <tr class="hover:bg-slate-50 transition-colors"><td class="p-3 text-orange-500">float</td><td class="p-3 text-slate-500">6s ∞</td><td class="p-3 text-slate-500">ease-in-out</td><td class="p-3 text-slate-400">Floating cards</td></tr>
+          <tr class="hover:bg-slate-50 transition-colors"><td class="p-3 text-orange-500">scroll-reveal</td><td class="p-3 text-slate-500">1.0s</td><td class="p-3 text-slate-500">cubic-bezier(0.16,1,0.3,1)</td><td class="p-3 text-slate-400">Scroll triggers</td></tr>
+          <tr class="hover:bg-slate-50 transition-colors"><td class="p-3 text-orange-500">shimmer-sweep</td><td class="p-3 text-slate-500">0.7s</td><td class="p-3 text-slate-500">ease</td><td class="p-3 text-slate-400">Button hover</td></tr>
+          <tr class="hover:bg-slate-50 transition-colors"><td class="p-3 text-orange-500">textSlide</td><td class="p-3 text-slate-500">0.9–1.2s</td><td class="p-3 text-slate-500">cubic-bezier(0.16,1,0.3,1)</td><td class="p-3 text-slate-400">Mask text reveal</td></tr>
+          <tr class="hover:bg-slate-50 transition-colors"><td class="p-3 text-orange-500">hover transitions</td><td class="p-3 text-slate-500">0.2–0.3s</td><td class="p-3 text-slate-500">ease / ease-out</td><td class="p-3 text-slate-400">Micro-interactions</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  FOOTER                                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<footer class="relative border-t border-slate-100 bg-white py-14 z-20">
+  <!-- Grid lines -->
+  <div class="absolute inset-0 pointer-events-none hidden lg:block">
+    <div class="grid-line-v" style="left:6%"></div>
+    <div class="grid-line-v" style="right:6%"></div>
+  </div>
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-[6%] relative z-10">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="w-7 h-7 rounded-md flex items-center justify-center shadow-sm" style="background:var(--orange)">
+          <span class="iconify w-4 h-4 text-white" data-icon="solar:pulse-2-bold"></span>
+        </span>
+        <div>
+          <span class="font-bold text-slate-900 tracking-tight">PneumoSono</span>
+          <span class="text-slate-400 font-normal ml-2 text-sm">Design System</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#hero" class="text-xs font-mono text-slate-400 hover:text-orange-500 transition-colors uppercase tracking-widest">Hero</a>
+        <a href="#typography" class="text-xs font-mono text-slate-400 hover:text-orange-500 transition-colors uppercase tracking-widest">Tipo</a>
+        <a href="#colors" class="text-xs font-mono text-slate-400 hover:text-orange-500 transition-colors uppercase tracking-widest">Cores</a>
+        <a href="#components" class="text-xs font-mono text-slate-400 hover:text-orange-500 transition-colors uppercase tracking-widest">UI</a>
+        <a href="#icons" class="text-xs font-mono text-slate-400 hover:text-orange-500 transition-colors uppercase tracking-widest">Icons</a>
+        <a href="#motion" class="text-xs font-mono text-slate-400 hover:text-orange-500 transition-colors uppercase tracking-widest">Motion</a>
+      </div>
+      <p class="text-[10px] text-slate-300 font-mono">© 2024 PneumoSono · v1.0.0</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  MODAL OVERLAY                                            -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="demo-modal" class="fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-6">
+  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative border border-slate-100">
+    <button onclick="document.getElementById('demo-modal').classList.remove('open')"
+            class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors">
+      <span class="iconify w-4 h-4 text-slate-500" data-icon="solar:close-circle-linear"></span>
+    </button>
+    <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:var(--orange-subtle)">
+      <span class="iconify w-6 h-6" data-icon="solar:health-linear" style="color:var(--orange)"></span>
+    </div>
+    <h3 class="text-xl font-semibold text-slate-900 tracking-tight mb-2">Agendar Exame</h3>
+    <p class="text-sm text-slate-400 font-light leading-relaxed mb-6">Selecione a data e horário para sua polissonografia diagnóstica.</p>
+    <div class="space-y-4 mb-6">
+      <input type="date" class="ds-input" placeholder="Data"/>
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 iconify w-4 h-4 text-slate-400" data-icon="solar:user-check-linear"></span>
+        <input type="text" class="ds-input pl-9" placeholder="Nome do paciente"/>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <button class="flex-1 btn-shimmer text-white py-3 rounded-xl text-sm font-semibold transition-all" style="background:var(--orange)">
+        Confirmar
+      </button>
+      <button onclick="document.getElementById('demo-modal').classList.remove('open')"
+              class="px-4 py-3 rounded-xl text-sm font-medium text-slate-500 border border-slate-200 hover:bg-slate-50 transition-colors">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  SCRIPTS                                                  -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<script>
+  // ─── NAV LOAD ──────────────────────────────────────────────
+  window.addEventListener('load', () => {
+    document.getElementById('ds-nav').classList.add('loaded');
+  });
+
+  // ─── SCROLL REVEAL ─────────────────────────────────────────
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { root: null, rootMargin: '0px', threshold: 0.08 });
+
+  document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+
+  // ─── TEXT REVEAL HERO ──────────────────────────────────────
+  const heroTitle = document.querySelector('#hero h1.text-outline-dark');
+  if (heroTitle) {
+    heroTitle.classList.add('reveal-active');
+  }
+
+  // ─── MODAL CLOSE ON BACKDROP ──────────────────────────────
+  document.getElementById('demo-modal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  // ─── FLASHLIGHT CARDS ─────────────────────────────────────
+  document.querySelectorAll('.flashlight-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+    });
+  });
+
+  // ─── BENTO CARDS MOUSE FOLLOW ─────────────────────────────
+  document.querySelectorAll('[onmousemove]');
+
+  // ─── SVG WAVE REPLAY ──────────────────────────────────────
+  const wavePath = document.getElementById('wave-path');
+  if (wavePath) {
+    const replayWave = () => {
+      wavePath.style.animation = 'none';
+      void wavePath.offsetWidth;
+      wavePath.style.animation = 'draw-dash 2s cubic-bezier(0.16,1,0.3,1) forwards 0.3s';
+    };
+    // replay when scrolled into view
+    const waveObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) replayWave();
+    }, { threshold: 0.5 });
+    waveObserver.observe(wavePath.closest('svg'));
+  }
+</script>
+</body>
+</html>
